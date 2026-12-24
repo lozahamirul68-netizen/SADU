@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SADU - Super App Transaksi Digital, PPOB & SPinjam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #04152d;
+      --bg-mid: #0a2e63;
+      --bg-electric: #0066ff;
+      --glass-bg: rgba(255, 255, 255, 0.11);
+      --glass-bg-strong: rgba(11, 34, 72, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --cyan: #00f0ff;
+      --gold: #ffd166;
+      --emerald: #00ff88;
+      --emerald-glow: rgba(0, 255, 136, 0.55);
+      --danger: #ff4d6d;
+      --text-main: #ffffff;
+      --text-muted: #b8d4ff;
+      --squircle-lg: 28px;
+      --squircle-md: 20px;
+      --squircle-sm: 14px;
+    }
+
+    body.theme-midnight {
+      --bg-deep: #020814;
+      --bg-mid: #071936;
+      --bg-electric: #0044b3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--bg-electric), var(--bg-mid) 48%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* 3D Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 18px 16px 105px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Squircle Glass Bubble System */
+    .bubble-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--squircle-lg);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(2, 12, 34, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bubble-btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--squircle-md);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(0, 102, 255, 0.45));
+      color: #fff;
+      font-weight: 700;
+      padding: 13px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 20, 60, 0.3);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .bubble-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bubble-btn.gold {
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      color: #091936;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .bubble-btn.emerald {
+      background: linear-gradient(135deg, #00ff88, #00b368);
+      color: #032215;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .bubble-btn.danger {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+    }
+
+    .bubble-btn.ghost {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .bubble-btn.full {
+      width: 100%;
+    }
+
+    /* Emerald Ripple & Glow Effect */
+    .tap-target {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .emerald-ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(0, 255, 136, 0.85) 0%, rgba(0, 255, 136, 0.2) 60%, transparent 100%);
+      box-shadow: 0 0 22px var(--emerald-glow);
+      animation: emeraldRippleAnim 0.65s ease-out forwards;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    @keyframes emeraldRippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    .tap-glow-flash {
+      box-shadow: 0 0 20px var(--emerald-glow), inset 0 0 12px rgba(0, 255, 136, 0.35) !important;
+      border-color: var(--emerald) !important;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .squircle-input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: var(--squircle-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(4, 18, 44, 0.55);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .squircle-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    }
+
+    .squircle-input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Header & Badges */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border);
+      padding: 6px 14px 6px 6px;
+      border-radius: 22px;
+    }
+
+    .avatar-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--cyan);
+      background: #0b2c66;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .admin-pill {
+      background: linear-gradient(135deg, var(--gold), #ff9f1c);
+      color: #081833;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 14px;
+      border: none;
+    }
+
+    /* Balance Hero Bubble */
+    .balance-hero {
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.45), rgba(0, 240, 255, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-hero::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.25), transparent 70%);
+      top: -40px;
+      right: -30px;
+      pointer-events: none;
+    }
+
+    .balance-amount {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0 12px;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 12px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Product Grid Squircle */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .product-squircle {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .product-squircle:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .product-squircle span {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: rgba(7, 25, 58, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 26px;
+      padding: 8px 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
+      box-shadow: 0 14px 35px rgba(0, 8, 25, 0.65);
+    }
+
+    .nav-item {
+      border-radius: 18px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(0, 102, 255, 0.5));
+      color: #fff;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Progress Bar Bubble */
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      background: rgba(4, 15, 38, 0.65);
+      border-radius: 12px;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--gold));
+      transition: width 0.4s ease;
+    }
+
+    /* Accordion Bubbles */
+    .accordion-bubble {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 15px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 12px;
+    }
+
+    .accordion-bubble.open .accordion-body {
+      display: block;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 26, 0.78);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-bubble {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #0b2859, #061736);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 30px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Utility & Badges */
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-gap { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.pending { background: rgba(255, 209, 102, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+    .badge.success { background: rgba(0, 255, 136, 0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge.rejected { background: rgba(255, 77, 109, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-chip {
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .tab-chip.active {
+      background: var(--cyan);
+      color: #04152d;
+      border-color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: rgba(6, 26, 62, 0.95);
+      border: 1px solid var(--emerald);
+      box-shadow: 0 8px 25px rgba(0, 255, 136, 0.35);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      transition: transform 0.3s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+    .text-xs { font-size: 11.5px; color: var(--text-muted); }
+    .text-gold { color: var(--gold); }
+    .text-cyan { color: var(--cyan); }
+    .text-emerald { color: var(--emerald); }
+
+    /* Bar Chart Simulation */
+    .sim-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 85px;
+      padding: 10px;
+      background: rgba(4, 15, 38, 0.55);
+      border-radius: 16px;
+      margin: 10px 0;
+    }
+    .sim-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .sim-bar {
+      width: 100%;
+      border-radius: 8px;
+      background: linear-gradient(180deg, var(--cyan), var(--bg-electric));
+      min-height: 12px;
+      transition: height 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+<div id="toast" class="toast"></div>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="auth-screen" class="app-shell" style="justify-content:center; padding-bottom:30px;">
+  <div class="bubble-card" style="text-align:center; padding:26px 20px;">
+    <div style="width:68px;height:68px;margin:0 auto 12px;border-radius:24px;background:linear-gradient(135deg,#00f0ff,#0066ff);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,240,255,0.4);">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <h1 style="font-size:26px;font-weight:800;letter-spacing:1px;">SADU</h1>
+    <p class="text-xs" style="margin-top:4px;">Super App Transaksi Digital, PPOB, Kurs & SPinjam</p>
+
+    <div class="tabs-row" style="justify-content:center; margin-top:18px;">
+      <button id="tab-login-btn" class="tab-chip active tap-target" onclick="switchAuthTab('login')">Masuk Akun</button>
+      <button id="tab-reg-btn" class="tab-chip tap-target" onclick="switchAuthTab('register')">Daftar Baru</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="handleLogin(event)" style="text-align:left; margin-top:12px;">
+      <div class="form-group">
+        <label>Email Terdaftar</label>
+        <input type="email" id="login-email" class="squircle-input" placeholder="nama@email.com" required />
+      </div>
+      <div class="form-group">
+        <label>Kata Sandi</label>
+        <input type="password" id="login-pass" class="squircle-input" placeholder="••••••••" required />
+      </div>
+      <p id="login-lock-msg" class="text-xs" style="color:var(--danger);margin-bottom:8px;"></p>
+      <button type="submit" class="bubble-btn full tap-target">Masuk Sekarang</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="hidden" onsubmit="handleRegister(event)" style="text-align:left; margin-top:12px;">
+      <div class="form-group">
+        <label>Username Permanen (Tidak dapat diubah)</label>
+        <input type="text" id="reg-username" class="squircle-input" placeholder="contoh: sultan_sadu" minlength="4" maxlength="18" required />
+      </div>
+      <div class="form-group">
+        <label>Alamat Email</label>
+        <input type="email" id="reg-email" class="squircle-input" placeholder="nama@email.com" required />
+      </div>
+      <div class="form-group">
+        <label>Kata Sandi (Min. 6 karakter)</label>
+        <input type="password" id="reg-pass" class="squircle-input" minlength="6" placeholder="••••••••" required />
+      </div>
+      <div class="form-group">
+        <label>PIN Keamanan Transaksi (6 Digit Angka)</label>
+        <input type="password" id="reg-pin" class="squircle-input" pattern="\d{6}" maxlength="6" inputmode="numeric" placeholder="123456" required />
+      </div>
+      <div class="form-group">
+        <label>Kode Referral (Opsional)</label>
+        <input type="text" id="reg-ref" class="squircle-input" placeholder="Masukkan kode undangan teman" />
+      </div>
+      <button type="submit" class="bubble-btn emerald full tap-target">Buat Akun SADU</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="main-app" class="app-shell hidden">
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div id="header-profile-trigger" class="profile-pill tap-target" onclick="navigateTo('saya')">
+      <img id="header-avatar" class="avatar-sm" src="" alt="Profil" />
+      <div>
+        <div id="header-username" style="font-size:13px;font-weight:800;">Member</div>
+        <div id="header-level-badge" class="text-xs text-cyan">Level 1</div>
+      </div>
+    </div>
+
+    <div class="row-gap">
+      <button id="admin-nav-btn" class="admin-pill tap-target hidden" onclick="navigateTo('admin')">⚡ PANEL ADMIN</button>
+      <div class="brand-badge">SADU</div>
+    </div>
+  </div>
+
+  <!-- ========== VIEW 1: HOME ========== -->
+  <section id="view-home" class="view-section">
+    <div class="bubble-card balance-hero">
+      <div class="row-between">
+        <span class="text-xs" style="color:#e0f2fe;font-weight:700;">TOTAL SALDO UTAMA</span>
+        <span id="home-id-chip" class="badge" style="background:rgba(255,255,255,0.16);color:#fff;">ID: 00000000</span>
+      </div>
+      <div id="home-balance" class="balance-amount">Rp 0</div>
+      <div class="row-gap">
+        <button class="bubble-btn emerald tap-target" style="flex:1;padding:10px;" onclick="navigateTo('saya'); openTopupModal();">+ Top Up</button>
+        <button class="bubble-btn ghost tap-target" style="flex:1;padding:10px;" onclick="navigateTo('saya'); openWithdrawModal();">↗ Tarik Dana</button>
+      </div>
+    </div>
+
+    <div class="bubble-card" style="margin-top:14px;">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:15px;font-weight:800;">Layanan & Produk Digital</h3>
+        <span class="text-xs text-cyan">Instan 24 Jam</span>
+      </div>
+      <div class="product-grid" id="home-product-grid"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px;padding:8px;">
+      <p class="text-xs">
+        Dengan menggunakan layanan SADU, Anda menyetujui
+        <span class="text-cyan tap-target" style="text-decoration:underline;font-weight:700;" onclick="openLegalModal('tos')">Syarat & Ketentuan</span>
+        serta
+        <span class="text-cyan tap-target" style="text-decoration:underline;font-weight:700;" onclick="openLegalModal('privacy')">Kebijakan Privasi</span>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== VIEW 2: PRODUK ========== -->
+  <section id="view-produk" class="view-section hidden">
+    <div class="bubble-card">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">Katalog Produk & Finansial</h2>
+      <p class="text-xs" style="margin-bottom:14px;">Pilih layanan digital, penukaran kurs USD, atau ajukan pinjaman SPinjam.</p>
+      <div class="product-grid" id="produk-page-grid"></div>
+    </div>
+
+    <!-- Inline USD Converter Bubble -->
+    <div class="bubble-card" style="margin-top:14px;" id="usd-converter-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <div class="icon-box" style="width:38px;height:38px;background:linear-gradient(135deg,#00ff88,#009955);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#04152d" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size:14px;font-weight:800;">Konversi USD ke IDR</h3>
+            <span class="text-xs text-emerald" id="usd-rate-label">Kurs: Rp 15.800 / $1</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Jumlah USD ($)</label>
+        <input type="number" id="usd-input" class="squircle-input" placeholder="Contoh: 10" min="1" step="0.01" oninput="calcUsdPreview()" />
+      </div>
+      <div class="form-group">
+        <label>Sumber / Catatan Akun USD (PayPal / Wise / Crypto)</label>
+        <input type="text" id="usd-source" class="squircle-input" placeholder="Contoh: paypal@email.com" />
+      </div>
+      <div class="item-card row-between">
+        <span class="text-xs">Estimasi Diterima:</span>
+        <strong id="usd-idr-preview" class="text-gold">Rp 0</strong>
+      </div>
+      <button class="bubble-btn gold full tap-target" onclick="submitUsdConversion()">Ajukan Tukar Saldo USD</button>
+    </div>
+  </section>
+
+  <!-- ========== VIEW 3: REFERRAL ========== -->
+  <section id="view-referral" class="view-section hidden">
+    <div class="bubble-card" style="text-align:center;">
+      <div class="icon-box" style="margin:0 auto 10px;width:56px;height:56px;background:linear-gradient(135deg,#ffd166,#f97316);">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#04152d" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h2 style="font-size:18px;font-weight:800;">Program Referral SADU</h2>
+      <p class="text-xs" style="margin-top:4px;">Undang teman mendaftar dengan kode Anda dan dapatkan komisi saldo otomatis!</p>
+
+      <div class="item-card" style="margin-top:14px;">
+        <div class="text-xs">Bonus Per Teman Bergabung</div>
+        <div id="ref-bonus-display" style="font-size:22px;font-weight:800;color:var(--emerald);margin-top:2px;">Rp 5.000</div>
+      </div>
+
+      <div class="form-group" style="text-align:left;margin-top:12px;">
+        <label>Kode Referral Unik Anda</label>
+        <div class="row-gap">
+          <input type="text" id="my-ref-code" class="squircle-input" readonly style="font-weight:800;letter-spacing:1.5px;color:var(--cyan);" />
+          <button class="bubble-btn tap-target" onclick="copyText('my-ref-code')">Salin</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="text-align:left;">
+        <label>Link Undangan Cepat</label>
+        <div class="row-gap">
+          <input type="text" id="my-ref-link" class="squircle-input" readonly style="font-size:12px;" />
+          <button class="bubble-btn emerald tap-target" onclick="copyText('my-ref-link')">Salin</button>
+        </div>
+      </div>
+
+      <div class="item-card" style="text-align:left;margin-top:10px;">
+        <div class="row-between">
+          <span class="text-xs">Total Teman Diundang:</span>
+          <strong id="ref-count-val" class="text-gold">0 Orang</strong>
+        </div>
+        <p id="ref-rules-text" class="text-xs" style="margin-top:8px;line-height:1.45;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== VIEW 4: LEVEL ========== -->
+  <section id="view-level" class="view-section hidden">
+    <div class="bubble-card">
+      <div class="row-between">
+        <div>
+          <span class="text-xs text-cyan">STATUS KEANGGOTAAN</span>
+          <h2 id="lvl-current-title" style="font-size:22px;font-weight:800;">Level 1</h2>
+        </div>
+        <div style="text-align:right;">
+          <span class="text-xs">Poin / Koin Anda</span>
+          <div id="lvl-points-display" style="font-size:20px;font-weight:800;color:var(--gold);">0 Poin</div>
+        </div>
+      </div>
+
+      <div style="margin:14px 0 8px;">
+        <div class="row-between text-xs" style="margin-bottom:6px;">
+          <span id="lvl-progress-label">Menuju Level 2</span>
+          <span id="lvl-progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="lvl-progress-bar" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+      <p class="text-xs">💡 Setiap Top Up <strong>Rp 10.000</strong> otomatis memperoleh <strong>10 Poin</strong> (berlaku kelipatan).</p>
+    </div>
+
+    <div class="bubble-card" style="margin-top:14px;">
+      <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Tingkatan Level (1 - 9)</h3>
+      <div id="level-tiers-list" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;"></div>
+    </div>
+
+    <div class="bubble-card" style="margin-top:14px;">
+      <h3 style="font-size:15px;font-weight:800;margin-bottom:4px;">Etalase Penukaran Koin</h3>
+      <p class="text-xs" style="margin-bottom:12px;">Tukarkan poin Anda dengan saldo atau hadiah eksklusif.</p>
+      <div class="product-grid" id="redeem-catalog-grid" style="grid-template-columns:repeat(2,1fr);"></div>
+    </div>
+  </section>
+
+  <!-- ========== VIEW 5: SAYA ========== -->
+  <section id="view-saya" class="view-section hidden">
+    <div class="bubble-card">
+      <div class="row-gap" style="margin-bottom:14px;">
+        <div style="position:relative;">
+          <img id="saya-avatar" src="" alt="Foto Profil" style="width:68px;height:68px;border-radius:22px;object-fit:cover;border:2px solid var(--cyan);" />
+          <label for="avatar-upload-input" class="tap-target" style="position:absolute;bottom:-4px;right:-4px;background:var(--emerald);color:#04152d;width:26px;height:26px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,0.4);">✎</label>
+          <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        </div>
+        <div style="flex:1;">
+          <div class="row-gap">
+            <h2 id="saya-username" style="font-size:18px;font-weight:800;">username</h2>
+            <span class="badge success" style="font-size:10px;">Permanen</span>
+          </div>
+          <div class="text-xs" style="margin-top:3px;">ID Unik: <strong id="saya-uid" class="text-gold">00000000</strong></div>
+          <div class="text-xs" id="saya-email">email@domain.com</div>
+        </div>
+      </div>
+
+      <!-- Balance Box with Eye Icon & History Bubble -->
+      <div class="item-card" style="background:linear-gradient(135deg,rgba(0,102,255,0.35),rgba(0,240,255,0.14));border-color:rgba(0,240,255,0.38);position:relative;padding-bottom:16px;">
+        <div class="row-between">
+          <span class="text-xs" style="font-weight:700;">Saldo Dompet SADU</span>
+          <button class="bubble-btn ghost tap-target" style="padding:5px 10px;font-size:12px;" onclick="toggleBalanceVisibility()" id="eye-toggle-btn">👁 Sembunyikan</button>
+        </div>
+        <div id="saya-balance-val" style="font-size:24px;font-weight:800;margin:8px 0 12px;">Rp 0</div>
+
+        <div class="row-between" style="align-items:flex-end;">
+          <div class="row-gap">
+            <button class="bubble-btn emerald tap-target" style="padding:9px 13px;font-size:12px;" onclick="openTopupModal()">+ Top Up</button>
+            <button class="bubble-btn tap-target" style="padding:9px 13px;font-size:12px;" onclick="openWithdrawModal()">↗ Withdraw</button>
+          </div>
+          <!-- Bottom-right History Bubble -->
+          <button class="bubble-btn gold tap-target" style="padding:8px 13px;font-size:12px;border-radius:16px;" onclick="openHistoryModal()">📜 Riwayat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Accordion Bubbles -->
+    <div style="margin-top:14px;">
+      <div class="accordion-bubble" id="acc-lang">
+        <div class="accordion-header tap-target" onclick="toggleAccordion('acc-lang')">
+          <span>🌐 Ubah Bahasa</span>
+          <span class="text-cyan" id="current-lang-label">Indonesia ▾</span>
+        </div>
+        <div class="accordion-body">
+          <p style="margin-bottom:10px;">Pilih bahasa tampilan antarmuka aplikasi:</p>
+          <div class="row-gap">
+            <button class="bubble-btn tap-target" style="flex:1;padding:9px;" onclick="setLanguage('ID')">🇮🇩 Indonesia</button>
+            <button class="bubble-btn ghost tap-target" style="flex:1;padding:9px;" onclick="setLanguage('EN')">🇺🇸 English</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-bubble" id="acc-theme">
+        <div class="accordion-header tap-target" onclick="toggleAccordion('acc-theme')">
+          <span>🎨 Tema Aplikasi</span>
+          <span class="text-cyan">Biru Elektrik ▾</span>
+        </div>
+        <div class="accordion-body">
+          <p style="margin-bottom:10px;">Sesuaikan nuansa gradasi biru latar belakang:</p>
+          <div class="row-gap">
+            <button class="bubble-btn tap-target" style="flex:1;padding:9px;" onclick="setTheme('electric')">Biru Elektrik</button>
+            <button class="bubble-btn ghost tap-target" style="flex:1;padding:9px;" onclick="setTheme('midnight')">Biru Laut Dalam</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-bubble" id="acc-contact">
+        <div class="accordion-header tap-target" onclick="toggleAccordion('acc-contact')">
+          <span>🎧 Hubungi Kami</span>
+          <span class="text-cyan">24/7 Support ▾</span>
+        </div>
+        <div class="accordion-body" id="contact-info-body"></div>
+      </div>
+
+      <div class="accordion-bubble" id="acc-legal">
+        <div class="accordion-header tap-target" onclick="toggleAccordion('acc-legal')">
+          <span>🛡️ Syarat & Kebijakan Privasi</span>
+          <span class="text-cyan">Baca ▾</span>
+        </div>
+        <div class="accordion-body">
+          <div style="margin-bottom:10px;">
+            <strong style="color:#fff;">Syarat & Ketentuan:</strong>
+            <p id="saya-tos-preview" style="margin-top:4px;"></p>
+          </div>
+          <div>
+            <strong style="color:#fff;">Kebijakan Privasi:</strong>
+            <p id="saya-privacy-preview" style="margin-top:4px;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="bubble-btn danger full tap-target" style="margin-top:10px;" onclick="logoutUser()">Keluar dari Akun</button>
+  </section>
+
+  <!-- ========== VIEW 6: SUPER ADMIN PANEL ========== -->
+  <section id="view-admin" class="view-section hidden">
+    <div class="bubble-card" style="border-color:var(--gold);">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div>
+          <span class="badge" style="background:var(--gold);color:#04152d;">SUPER ADMIN</span>
+          <h2 style="font-size:18px;font-weight:800;margin-top:4px;">Panel Kontrol Terpusat</h2>
+        </div>
+        <button class="bubble-btn ghost tap-target" style="padding:8px 12px;font-size:12px;" onclick="navigateTo('home')">Tutup</button>
+      </div>
+
+      <div class="tabs-row" id="admin-tabs">
+        <button class="tab-chip active tap-target" onclick="switchAdminTab('products', this)">Produk & Kurs</button>
+        <button class="tab-chip tap-target" onclick="switchAdminTab('spinjam', this)">SPinjam & GPS</button>
+        <button class="tab-chip tap-target" onclick="switchAdminTab('finance', this)">Top Up & WD</button>
+        <button class="tab-chip tap-target" onclick="switchAdminTab('levelref', this)">Level & Referral</button>
+        <button class="tab-chip tap-target" onclick="switchAdminTab('settings', this)">Info & Legal</button>
+      </div>
+
+      <div id="admin-tab-content"></div>
+    </div>
+  </section>
+
+  <!-- Bottom 5-Item Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active tap-target" data-nav="home" onclick="navigateTo('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>HOME</span>
+    </div>
+    <div class="nav-item tap-target" data-nav="produk" onclick="navigateTo('produk')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+      <span>PRODUK</span>
+    </div>
+    <div class="nav-item tap-target" data-nav="referral" onclick="navigateTo('referral')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>REFERRAL</span>
+    </div>
+    <div class="nav-item tap-target" data-nav="level" onclick="navigateTo('level')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>LEVEL</span>
+    </div>
+    <div class="nav-item tap-target" data-nav="saya" onclick="navigateTo('saya')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>SAYA</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ==================== UNIVERSAL MODAL ==================== -->
+<div id="modal-backdrop" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-bubble" id="modal-content"></div>
+</div>
+
+<script>
+  const SUPER_ADMIN_EMAIL = "lozahamirulazmiazmiazmi060628@gmail.com";
+  const STORAGE_KEY = "SADU_APP_STATE_V1";
+
+  // Default Avatar SVG Data URI
+  const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#0066ff"/></linearGradient></defs>
+      <rect width="120" height="120" rx="34" fill="url(#g)"/>
+      <circle cx="60" cy="46" r="20" fill="#ffffff"/>
+      <path d="M26 102c4-20 18-30 34-30s30 10 34 30" fill="#ffffff"/>
+    </svg>
+  `);
+
+  // Default Dynamic Configuration (Controlled by Admin)
+  const DEFAULT_STATE = {
+    users: [],
+    currentUserEmail: null,
+    loginAttempts: {},
+    config: {
+      usdRate: 15850,
+      referralBonus: 5000,
+      referralRules: "Bagikan kode referral Anda. Setiap teman yang mendaftar menggunakan kode Anda langsung memberikan bonus saldo Rp 5.000 ke dompet utama Anda.",
+      bankInfo: "BCA: 8820192831 a.n PT SADU DIGITAL NUSANTARA\nBRI: 0019283746512 a.n PT SADU DIGITAL",
+      ewalletInfo: "DANA / OVO / GoPay: 0812-8899-7766 a.n SADU PAY",
+      minWithdraw: 20000,
+      maxWithdraw: 10000000,
+      withdrawFee: 2500,
+      contactInfo: "WhatsApp CS: +62 812-8899-7766\nTelegram: @sadu_official\nEmail: support@sadu.id",
+      tosText: "1. Pengguna wajib menjaga kerahasiaan PIN keamanan 6 digit.\n2. Transaksi digital yang sudah diproses bersifat final.\n3. Pengajuan SPinjam wajib menggunakan identitas asli dan lokasi GPS valid.",
+      privacyText: "SADU mengenkripsi seluruh kredensial akun dan hanya menggunakan titik koordinat GPS saat pengajuan pinjaman untuk verifikasi keamanan kredit.",
+      levelThresholds: [0, 100, 300, 600, 1000, 1600, 2500, 4000, 6000],
+      products: {
+        pulsa: [
+          { id: "p1", name: "Pulsa Reguler 10.000", price: 11500, desc: "All Operator • Masuk Instan" },
+          { id: "p2", name: "Pulsa Reguler 25.000", price: 26000, desc: "All Operator • Masa Aktif +30 Hari" },
+          { id: "p3", name: "Pulsa Reguler 50.000", price: 50500, desc: "All Operator • Prioritas" }
+        ],
+        ewallet: [
+          { id: "e1", name: "Top Up DANA 20.000", price: 21000, desc: "Bebas Biaya Admin Penerima" },
+          { id: "e2", name: "Top Up GoPay 50.000", price: 51200, desc: "Proses Otomatis 1-3 Detik" },
+          { id: "e3", name: "Top Up OVO 100.000", price: 101500, desc: "Instan 24 Jam" }
+        ],
+        premium: [
+          { id: "pr1", name: "Netflix UHD 1 Bulan (Private)", price: 38000, desc: "4K Ultra HD • Garansi Penuh" },
+          { id: "pr2", name: "YouTube Premium 1 Bulan", price: 15000, desc: "Tanpa Iklan + YT Music" },
+          { id: "pr3", name: "Spotify Individual 1 Bulan", price: 18000, desc: "Akun Legal & Bergaransi" }
+        ],
+        sosmed: [
+          { id: "s1", name: "1.000 Followers Instagram Real", price: 25000, desc: "Drop Protection • Proses Cepat" },
+          { id: "s2", name: "1.000 Likes TikTok Permanen", price: 12000, desc: "Instan Masuk dalam 5 Menit" },
+          { id: "s3", name: "1.000 Views YouTube High Retention", price: 19000, desc: "Aman untuk Monetisasi" }
+        ]
+      },
+      spinjam: {
+        defaultLimit: 3000000,
+        interestPct: 2.5,
+        adminFee: 15000,
+        tenorDays: 30,
+        userLimits: {}
+      },
+      redeemItems: [
+        { id: "r1", name: "Saldo SADU Rp 10.000", points: 100, rewardBalance: 10000 },
+        { id: "r2", name: "Saldo SADU Rp 30.000", points: 250, rewardBalance: 30000 },
+        { id: "r3", name: "Voucher Pulsa Rp 50.000", points: 400, rewardBalance: 50000 },
+        { id: "r4", name: "Bonus Sultan Rp 150.000", points: 1000, rewardBalance: 150000 }
+      ]
+    },
+    transactions: [],
+    topupRequests: [],
+    withdrawRequests: [],
+    spinjamRequests: [],
+    usdRequests: []
+  };
+
+  let state = loadState();
+  let hideBalance = false;
+  let currentAdminTab = "products";
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { ...DEFAULT_STATE, ...parsed, config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) } };
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // SHA-256 Password Hashing
+  async function hashString(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str + "_SADU_SALT_2026"));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function formatRp(num) {
+    return "Rp " + Math.round(Number(num || 0)).toLocaleString("id-ID");
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  // Emerald Tap Ripple & Glow Listener
+  document.addEventListener("pointerdown", function (e) {
+    const target = e.target.closest(".tap-target, .bubble-btn, .product-squircle, .nav-item, .tab-chip");
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement("span");
+    ripple.className = "emerald-ripple";
+    ripple.style.width = ripple.style.height = size + "px";
+    ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+    ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+    target.appendChild(ripple);
+    target.classList.add("tap-glow-flash");
+    setTimeout(() => {
+      ripple.remove();
+      target.classList.remove("tap-glow-flash");
+    }, 550);
+  });
+
+  // 3D Snow Particle Animation
+  (function initSnow() {
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z: Math.random() * 0.8 + 0.2,
+        r: Math.random() * 2.8 + 1,
+        vy: Math.random() * 0.7 + 0.25,
+        vx: (Math.random() - 0.5) * 0.4
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.y += f.vy * f.z;
+        f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0;
+        if (f.x < 0) f.x = w;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * f.z, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220, 245, 255, ${0.28 * f.z})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // Auth Functions
+  function switchAuthTab(mode) {
+    document.getElementById("login-form").classList.toggle("hidden", mode !== "login");
+    document.getElementById("register-form").classList.toggle("hidden", mode !== "register");
+    document.getElementById("tab-login-btn").classList.toggle("active", mode === "login");
+    document.getElementById("tab-reg-btn").classList.toggle("active", mode === "register");
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const username = document.getElementById("reg-username").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const pass = document.getElementById("reg-pass").value;
+    const pin = document.getElementById("reg-pin").value;
+    const refInput = document.getElementById("reg-ref").value.trim().toUpperCase();
+
+    if (!/^[a-zA-Z0-9_]{4,18}$/.test(username)) {
+      return showToast("Username hanya boleh huruf, angka, dan underscore (4-18 karakter).");
+    }
+    if (state.users.some(u => u.email === email)) {
+      return showToast("Email sudah terdaftar!");
+    }
+    if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+      return showToast("Username sudah digunakan!");
+    }
+
+    const passHash = await hashString(pass);
+    const pinHash = await hashString(pin);
+    const uid = String(Math.floor(10000000 + Math.random() * 90000000));
+    const myRefCode = "SADU" + uid.slice(0, 4);
+    const isAdmin = email === SUPER_ADMIN_EMAIL.toLowerCase();
+
+    const newUser = {
+      uid,
+      username,
+      email,
+      passHash,
+      pinHash,
+      role: isAdmin ? "ADMIN" : "MEMBER",
+      balance: isAdmin ? 5000000 : 0,
+      points: 0,
+      avatar: DEFAULT_AVATAR,
+      refCode: myRefCode,
+      invitedCount: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    // Process Referral Bonus if valid
+    if (refInput) {
+      const inviter = state.users.find(u => u.refCode === refInput);
+      if (inviter) {
+        const bonus = Number(state.config.referralBonus || 0);
+        inviter.balance += bonus;
+        inviter.invitedCount = (inviter.invitedCount || 0) + 1;
+        state.transactions.unshift({
+          id: "TRX-" + Date.now() + "R",
+          userEmail: inviter.email,
+          title: `Bonus Referral (${username})`,
+          category: "Referral",
+          amount: bonus,
+          type: "IN",
+          status: "Berhasil",
+          detail: `Komisi undangan teman baru @${username}`,
+          date: new Date().toLocaleString("id-ID")
+        });
+      }
+    }
+
+    state.users.push(newUser);
+    state.currentUserEmail = email;
+    saveState();
+    showToast(isAdmin ? "Selamat datang Super Admin SADU!" : "Registrasi berhasil! Selamat datang di SADU.");
+    bootApp();
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const pass = document.getElementById("login-pass").value;
+    const lockMsg = document.getElementById("login-lock-msg");
+
+    // Anti-Brute Force Check
+    const attempt = state.loginAttempts[email] || { count: 0, lockUntil: 0 };
+    if (Date.now() < attempt.lockUntil) {
+      const secs = Math.ceil((attempt.lockUntil - Date.now()) / 1000);
+      lockMsg.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${secs} detik.`;
+      return;
+    }
+
+    let user = state.users.find(u => u.email === email);
+    const passHash = await hashString(pass);
+
+    // Auto-provision Super Admin on first login if not registered yet
+    if (!user && email === SUPER_ADMIN_EMAIL.toLowerCase()) {
+      const defaultPinHash = await hashString("123456");
+      user = {
+        uid: "88888888",
+        username: "superadmin_sadu",
+        email,
+        passHash,
+        pinHash: defaultPinHash,
+        role: "ADMIN",
+        balance: 10000000,
+        points: 1000,
+        avatar: DEFAULT_AVATAR,
+        refCode: "SADUADMIN",
+        invitedCount: 0,
+        createdAt: new Date().toISOString()
+      };
+      state.users.push(user);
+      showToast("Akun Super Admin diinisialisasi (PIN Default: 123456)");
+    }
+
+    if (!user || user.passHash !== passHash) {
+      attempt.count += 1;
+      if (attempt.count >= 5) {
+        attempt.lockUntil = Date.now() + 60000;
+        attempt.count = 0;
+        lockMsg.textContent = "Akun dikunci sementara 60 detik karena 5x gagal login.";
+      } else {
+        lockMsg.textContent = `Email atau kata sandi salah (${attempt.count}/5 percobaan).`;
+      }
+      state.loginAttempts[email] = attempt;
+      saveState();
+      return;
+    }
+
+    // Strict RBAC Enforcement
+    user.role = (user.email === SUPER_ADMIN_EMAIL.toLowerCase()) ? "ADMIN" : "MEMBER";
+    state.loginAttempts[email] = { count: 0, lockUntil: 0 };
+    lockMsg.textContent = "";
+    state.currentUserEmail = email;
+    saveState();
+    bootApp();
+  }
+
+  function logoutUser() {
+    state.currentUserEmail = null;
+    saveState();
+    document.getElementById("main-app").classList.add("hidden");
+    document.getElementById("auth-screen").classList.remove("hidden");
+    showToast("Anda telah keluar dari sesi.");
+  }
+
+  function getCurrentUser() {
+    return state.users.find(u => u.email === state.currentUserEmail);
+  }
+
+  // PIN Verification Wrapper
+  function verifyUserPin(callback) {
+    const user = getCurrentUser();
+    openModal(`
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">🔐 Verifikasi PIN Keamanan</h3>
+      <p class="text-xs" style="margin-bottom:14px;">Masukkan 6 digit PIN transaksi Anda untuk melanjutkan.</p>
+      <div class="form-group">
+        <input type="password" id="verify-pin-input" class="squircle-input" maxlength="6" inputmode="numeric" placeholder="••••••" style="text-align:center;font-size:20px;letter-spacing:8px;" />
+      </div>
+      <div class="row-gap">
+        <button class="bubble-btn ghost tap-target" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button class="bubble-btn emerald tap-target" style="flex:1;" id="confirm-pin-btn">Konfirmasi</button>
+      </div>
+    `);
+    document.getElementById("confirm-pin-btn").onclick = async () => {
+      const val = document.getElementById("verify-pin-input").value;
+      const hashed = await hashString(val);
+      if (hashed !== user.pinHash) {
+        return showToast("PIN Keamanan salah!");
+      }
+      closeModal();
+      callback();
+    };
+  }
+
+  // Navigation & Boot
+  function bootApp() {
+    const user = getCurrentUser();
+    if (!user) return;
+    document.getElementById("auth-screen").classList.add("hidden");
+    document.getElementById("main-app").classList.remove("hidden");
+
+    const isSuperAdmin = user.email === SUPER_ADMIN_EMAIL.toLowerCase();
+    document.getElementById("admin-nav-btn").classList.toggle("hidden", !isSuperAdmin);
+
+    renderAll();
+    navigateTo("home");
+  }
+
+  function navigateTo(view) {
+    const user = getCurrentUser();
+    if (view === "admin" && (!user || user.email !== SUPER_ADMIN_EMAIL.toLowerCase())) {
+      return showToast("Akses ditolak: Hanya Super Admin yang diizinkan.");
+    }
+
+    document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
+    document.getElementById("view-" + view).classList.remove("hidden");
+
+    document.querySelectorAll(".nav-item").forEach(el => {
+      el.classList.toggle("active", el.dataset.nav === view);
+    });
+
+    if (view === "admin") renderAdminTab(currentAdminTab);
+    renderAll();
+  }
+
+  function calculateUserLevel(points) {
+    const thresholds = state.config.levelThresholds;
+    let lvl = 1;
+    for (let i = 0; i < thresholds.length; i++) {
+      if (points >= thresholds[i]) lvl = i + 1;
+    }
+    return Math.min(9, lvl);
+  }
+
+  // Render All Views
+  function renderAll() {
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const lvl = calculateUserLevel(user.points);
+
+    // Header
+    document.getElementById("header-avatar").src = user.avatar || DEFAULT_AVATAR;
+    document.getElementById("header-username").textContent = user.username;
+    document.getElementById("header-level-badge").textContent = `Level ${lvl} • ${user.points} Poin`;
+
+    // Home
+    document.getElementById("home-id-chip").textContent = `ID: ${user.uid}`;
+    document.getElementById("home-balance").textContent = formatRp(user.balance);
+    renderProductGrids();
+
+    // USD Converter
+    document.getElementById("usd-rate-label").textContent = `Kurs: ${formatRp(state.config.usdRate)} / $1`;
+
+    // Referral
+    document.getElementById("ref-bonus-display").textContent = formatRp(state.config.referralBonus);
+    document.getElementById("my-ref-code").value = user.refCode;
+    document.getElementById("my-ref-link").value = `${location.origin}${location.pathname}?ref=${user.refCode}`;
+    document.getElementById("ref-count-val").textContent = `${user.invitedCount || 0} Orang`;
+    document.getElementById("ref-rules-text").textContent = state.config.referralRules;
+
+    // Level & Redeem
+    document.getElementById("lvl-current-title").textContent = `Level ${lvl}`;
+    document.getElementById("lvl-points-display").textContent = `${user.points} Poin`;
+    const thresholds = state.config.levelThresholds;
+    if (lvl < 9) {
+      const currMin = thresholds[lvl - 1];
+      const nextMin = thresholds[lvl];
+      const pct = Math.min(100, Math.max(0, Math.round(((user.points - currMin) / (nextMin - currMin)) * 100)));
+      document.getElementById("lvl-progress-label").textContent = `Menuju Level ${lvl + 1} (${user.points}/${nextMin} Poin)`;
+      document.getElementById("lvl-progress-pct").textContent = `${pct}%`;
+      document.getElementById("lvl-progress-bar").style.width = `${pct}%`;
+    } else {
+      document.getElementById("lvl-progress-label").textContent = "Level Maksimal Tercapai (Level 9)";
+      document.getElementById("lvl-progress-pct").textContent = "100%";
+      document.getElementById("lvl-progress-bar").style.width = "100%";
+    }
+
+    document.getElementById("level-tiers-list").innerHTML = thresholds.map((req, idx) => {
+      const n = idx + 1;
+      const active = n === lvl;
+      return `
+        <div style="min-width:92px;padding:10px;border-radius:18px;text-align:center;background:${active ? 'rgba(0,240,255,0.28)' : 'rgba(255,255,255,0.07)'};border:1px solid ${active ? 'var(--cyan)' : 'rgba(255,255,255,0.16)'};">
+          <div style="font-weight:800;font-size:13px;">Level ${n}</div>
+          <div class="text-xs text-gold" style="margin-top:3px;">${req} Poin</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("redeem-catalog-grid").innerHTML = state.config.redeemItems.map(item => `
+      <div class="product-squircle tap-target" onclick="redeemReward('${item.id}')">
+        <div class="icon-box" style="background:linear-gradient(135deg,#ffd166,#f59e0b);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#04152d" stroke-width="2.3"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </div>
+        <span>${item.name}</span>
+        <div class="badge pending">${item.points} Poin</div>
+      </div>
+    `).join("");
+
+    // Saya
+    document.getElementById("saya-avatar").src = user.avatar || DEFAULT_AVATAR;
+    document.getElementById("saya-username").textContent = user.username;
+    document.getElementById("saya-uid").textContent = user.uid;
+    document.getElementById("saya-email").textContent = user.email;
+    document.getElementById("saya-balance-val").textContent = hideBalance ? "Rp ••••••••" : formatRp(user.balance);
+    document.getElementById("contact-info-body").innerHTML = state.config.contactInfo.replace(/\n/g, "<br>");
+    document.getElementById("saya-tos-preview").textContent = state.config.tosText;
+    document.getElementById("saya-privacy-preview").textContent = state.config.privacyText;
+  }
+
+  // Product Grid & Icons
+  const PRODUCT_CATEGORIES = [
+    {
+      key: "pulsa",
+      label: "Isi Pulsa",
+      bg: "linear-gradient(135deg,#00f0ff,#0077ff)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`
+    },
+    {
+      key: "ewallet",
+      label: "Top Up E-Wallet",
+      bg: "linear-gradient(135deg,#00ff88,#009955)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#04152d" stroke-width="2.2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>`
+    },
+    {
+      key: "premium",
+      label: "Akun Premium",
+      bg: "linear-gradient(135deg,#ffd166,#f59e0b)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#04152d" stroke-width="2.2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>`
+    },
+    {
+      key: "sosmed",
+      label: "Akun Sosmed",
+      bg: "linear-gradient(135deg,#a855f7,#6366f1)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`
+    },
+    {
+      key: "usd",
+      label: "Konversi USD ke RP",
+      bg: "linear-gradient(135deg,#06b6d4,#0284c7)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`
+    },
+    {
+      key: "spinjam",
+      label: "SPinjam",
+      bg: "linear-gradient(135deg,#ff4d6d,#f97316)",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>`
+    }
+  ];
+
+  function renderProductGrids() {
+    const html = PRODUCT_CATEGORIES.map(cat => `
+      <div class="product-squircle tap-target" onclick="handleProductClick('${cat.key}')">
+        <div class="icon-box" style="background:${cat.bg};">${cat.svg}</div>
+        <span>${cat.label}</span>
+      </div>
+    `).join("");
+    document.getElementById("home-product-grid").innerHTML = html;
+    document.getElementById("produk-page-grid").innerHTML = html;
+  }
+
+  function handleProductClick(key) {
+    if (key === "usd") {
+      navigateTo("produk");
+      setTimeout(() => document.getElementById("usd-converter-card").scrollIntoView({ behavior: "smooth" }), 100);
+      return;
+    }
+    if (key === "spinjam") {
+      openSPinjamModal();
+      return;
+    }
+    openDigitalProductModal(key);
+  }
+
+  // Digital Product Modal
+  function openDigitalProductModal(catKey) {
+    const cat = PRODUCT_CATEGORIES.find(c => c.key === catKey);
+    const items = state.config.products[catKey] || [];
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:17px;font-weight:800;">${cat.label}</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nomor Tujuan / Username Akun</label>
+        <input type="text" id="prod-target-input" class="squircle-input" placeholder="Contoh: 08123456789 / @username" />
+      </div>
+      <div style="margin-top:10px;">
+        ${items.map(item => `
+          <div class="item-card row-between tap-target" onclick="buyDigitalProduct('${cat.label}', '${item.id}')">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${item.name}</div>
+              <div class="text-xs">${item.desc}</div>
+            </div>
+            <div class="badge" style="background:rgba(0,240,255,0.2);color:var(--cyan);font-size:12px;">${formatRp(item.price)}</div>
+          </div>
+        `).join("")}
+      </div>
+    `);
+  }
+
+  function buyDigitalProduct(catLabel, itemId) {
+    const target = document.getElementById("prod-target-input").value.trim();
+    if (!target) return showToast("Masukkan nomor tujuan atau username terlebih dahulu!");
+
+    let foundItem = null;
+    Object.values(state.config.products).forEach(arr => {
+      const f = arr.find(i => i.id === itemId);
+      if (f) foundItem = f;
+    });
+    if (!foundItem) return;
+
+    const user = getCurrentUser();
+    if (user.balance < foundItem.price) {
+      return showToast("Saldo utama tidak mencukupi. Silakan Top Up!");
+    }
+
+    verifyUserPin(() => {
+      user.balance -= foundItem.price;
+      state.transactions.unshift({
+        id: "TRX-" + Date.now(),
+        userEmail: user.email,
+        title: foundItem.name,
+        category: catLabel,
+        amount: foundItem.price,
+        type: "OUT",
+        status: "Berhasil",
+        detail: `Tujuan: ${target} | ${foundItem.desc}`,
+        date: new Date().toLocaleString("id-ID")
+      });
+      saveState();
+      renderAll();
+      showToast(`Pembelian ${foundItem.name} berhasil!`);
+    });
+  }
+
+  // USD Converter
+  function calcUsdPreview() {
+    const usd = parseFloat(document.getElementById("usd-input").value || 0);
+    const idr = usd * Number(state.config.usdRate || 0);
+    document.getElementById("usd-idr-preview").textContent = formatRp(idr);
+  }
+
+  function submitUsdConversion() {
+    const usd = parseFloat(document.getElementById("usd-input").value || 0);
+    const source = document.getElementById("usd-source").value.trim();
+    if (usd <= 0 || !source) return showToast("Lengkapi nominal USD dan sumber akun!");
+
+    const idr = Math.round(usd * Number(state.config.usdRate));
+    const user = getCurrentUser();
+
+    verifyUserPin(() => {
+      const req = {
+        id: "USD-" + Date.now(),
+        userEmail: user.email,
+        username: user.username,
+        usdAmount: usd,
+        rate: state.config.usdRate,
+        idrAmount: idr,
+        source,
+        status: "Menunggu Verifikasi",
+        date: new Date().toLocaleString("id-ID")
+      };
+      state.usdRequests.unshift(req);
+      state.transactions.unshift({
+        id: req.id,
+        userEmail: user.email,
+        title: `Konversi $${usd} USD ke IDR`,
+        category: "Konversi USD",
+        amount: idr,
+        type: "IN",
+        status: "Diproses",
+        detail: `Sumber: ${source} | Kurs: ${formatRp(req.rate)}`,
+        date: req.date
+      });
+      document.getElementById("usd-input").value = "";
+      document.getElementById("usd-source").value = "";
+      calcUsdPreview();
+      saveState();
+      showToast("Pengajuan konversi USD terkirim ke Admin!");
+    });
+  }
+
+  // SPinjam Modal + Installment Simulation + Mandatory GPS
+  let capturedGps = null;
+
+  function openSPinjamModal() {
+    const user = getCurrentUser();
+    const sp = state.config.spinjam;
+    const limit = sp.userLimits[user.email] !== undefined ? Number(sp.userLimits[user.email]) : Number(sp.defaultLimit);
+    capturedGps = null;
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <div class="icon-box" style="width:40px;height:40px;background:linear-gradient(135deg,#ff4d6d,#f97316);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size:17px;font-weight:800;">SPinjam Kilat</h3>
+            <span class="text-xs text-gold">Limit Anda: ${formatRp(limit)}</span>
+          </div>
+        </div>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="item-card" style="background:rgba(255,209,102,0.1);border-color:rgba(255,209,102,0.35);">
+        <div class="row-between text-xs"><span>Bunga Penawaran:</span><strong class="text-gold">${sp.interestPct}%</strong></div>
+        <div class="row-between text-xs" style="margin-top:4px;"><span>Biaya Admin:</span><strong class="text-cyan">${formatRp(sp.adminFee)}</strong></div>
+        <div class="row-between text-xs" style="margin-top:4px;"><span>Tenor Penawaran:</span><strong>${sp.tenorDays} Hari</strong></div>
+      </div>
+
+      <div class="form-group">
+        <label>Nominal Pengajuan (Maks. ${formatRp(limit)})</label>
+        <input type="number" id="sp-amount" class="squircle-input" value="${Math.min(1000000, limit)}" max="${limit}" min="100000" oninput="updateSPinjamSim(${limit})" />
+      </div>
+
+      <div class="item-card">
+        <div class="row-between text-xs"><span>Total Tagihan Jatuh Tempo:</span><strong id="sp-total-repay" class="text-emerald">Rp 0</strong></div>
+        <div class="sim-bars" id="sp-sim-bars"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Lengkap Sesuai KTP</label>
+        <input type="text" id="sp-fullname" class="squircle-input" placeholder="Nama lengkap pemohon" />
+      </div>
+      <div class="form-group">
+        <label>NIK KTP (16 Digit)</label>
+        <input type="text" id="sp-nik" class="squircle-input" maxlength="16" inputmode="numeric" placeholder="3201xxxxxxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label>Nomor HP / WhatsApp Aktif & Kontak Darurat</label>
+        <input type="text" id="sp-phone" class="squircle-input" placeholder="0812xxxx / 0857xxxx" />
+      </div>
+      <div class="form-group">
+        <label>Alamat Domisili Lengkap</label>
+        <input type="text" id="sp-address" class="squircle-input" placeholder="Jl. Contoh No. 12, Kota" />
+      </div>
+
+      <div class="item-card">
+        <div class="row-between">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;">📍 Titik Lokasi GPS (Wajib)</div>
+            <div id="sp-gps-status" class="text-xs">Belum diambil</div>
+          </div>
+          <button type="button" class="bubble-btn tap-target" style="padding:8px 12px;font-size:12px;" onclick="captureSPinjamGPS()">Ambil Lokasi</button>
+        </div>
+      </div>
+
+      <button class="bubble-btn emerald full tap-target" onclick="submitSPinjam(${limit})">Ajukan Pinjaman Sekarang</button>
+    `);
+    updateSPinjamSim(limit);
+  }
+
+  function updateSPinjamSim(limit) {
+    const sp = state.config.spinjam;
+    const amt = Math.min(limit, Math.max(0, Number(document.getElementById("sp-amount").value || 0)));
+    const total = amt + (amt * (Number(sp.interestPct) / 100)) + Number(sp.adminFee);
+    document.getElementById("sp-total-repay").textContent = formatRp(total);
+
+    const bars = [
+      { label: "Pokok", val: amt },
+      { label: "Bunga", val: amt * (Number(sp.interestPct) / 100) },
+      { label: "Admin", val: Number(sp.adminFee) },
+      { label: "Total", val: total }
+    ];
+    const maxV = Math.max(1, total);
+    document.getElementById("sp-sim-bars").innerHTML = bars.map(b => `
+      <div class="sim-bar-col">
+        <div class="sim-bar" style="height:${Math.max(15, Math.round((b.val / maxV) * 55))}px;"></div>
+        <span style="font-size:10px;color:var(--text-muted);">${b.label}</span>
+      </div>
+    `).join("");
+  }
+
+  function captureSPinjamGPS() {
+    const statusEl = document.getElementById("sp-gps-status");
+    statusEl.textContent = "Mendeteksi koordinat satelit...";
+    if (!navigator.geolocation) {
+      capturedGps = { lat: -6.200000, lng: 106.816666, note: "Simulasi GPS Browser" };
+      statusEl.innerHTML = `<span class="text-emerald">✓ Terkunci: ${capturedGps.lat}, ${capturedGps.lng}</span>`;
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        capturedGps = {
+          lat: pos.coords.latitude.toFixed(6),
+          lng: pos.coords.longitude.toFixed(6),
+          acc: Math.round(pos.coords.accuracy) + "m"
+        };
+        statusEl.innerHTML = `<span class="text-emerald">✓ Lat: ${capturedGps.lat}, Lng: ${capturedGps.lng}</span>`;
+        showToast("Titik lokasi GPS berhasil dikunci!");
+      },
+      () => {
+        statusEl.innerHTML = `<span style="color:var(--danger);">Izin lokasi ditolak. Aktifkan GPS browser Anda!</span>`;
+        showToast("Wajib mengizinkan akses GPS untuk mengajukan SPinjam.");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  function submitSPinjam(limit) {
+    const amt = Number(document.getElementById("sp-amount").value || 0);
+    const fullname = document.getElementById("sp-fullname").value.trim();
+    const nik = document.getElementById("sp-nik").value.trim();
+    const phone = document.getElementById("sp-phone").value.trim();
+    const address = document.getElementById("sp-address").value.trim();
+
+    if (amt <= 0 || amt > limit) return showToast("Nominal pinjaman melebihi limit!");
+    if (!fullname || nik.length !== 16 || !phone || !address) {
+      return showToast("Lengkapi seluruh data diri & 16 digit NIK KTP!");
+    }
+    if (!capturedGps) {
+      return showToast("Wajib menekan tombol 'Ambil Lokasi' GPS terlebih dahulu!");
+    }
+
+    const user = getCurrentUser();
+    const sp = state.config.spinjam;
+    const totalRepay = Math.round(amt + (amt * Number(sp.interestPct) / 100) + Number(sp.adminFee));
+
+    verifyUserPin(() => {
+      const req = {
+        id: "SPJ-" + Date.now(),
+        userEmail: user.email,
+        username: user.username,
+        amount: amt,
+        totalRepay,
+        tenorDays: sp.tenorDays,
+        fullname,
+        nik,
+        phone,
+        address,
+        gps: capturedGps,
+        status: "Menunggu Persetujuan",
+        date: new Date().toLocaleString("id-ID")
+      };
+      state.spinjamRequests.unshift(req);
+      state.transactions.unshift({
+        id: req.id,
+        userEmail: user.email,
+        title: `Pengajuan SPinjam (${sp.tenorDays} Hari)`,
+        category: "SPinjam",
+        amount: amt,
+        type: "IN",
+        status: "Menunggu Admin",
+        detail: `Pemohon: ${fullname} | Total Tagihan: ${formatRp(totalRepay)} | GPS: ${capturedGps.lat}, ${capturedGps.lng}`,
+        date: req.date
+      });
+      saveState();
+      showToast("Pengajuan SPinjam & lokasi GPS berhasil dikirim ke Admin!");
+    });
+  }
+
+  // Redeem Level Points
+  function redeemReward(rewardId) {
+    const user = getCurrentUser();
+    const item = state.config.redeemItems.find(r => r.id === rewardId);
+    if (!item) return;
+    if (user.points < item.points) {
+      return showToast(`Poin tidak cukup! Butuh ${item.points} Poin.`);
+    }
+
+    verifyUserPin(() => {
+      user.points -= item.points;
+      user.balance += Number(item.rewardBalance);
+      state.transactions.unshift({
+        id: "RDM-" + Date.now(),
+        userEmail: user.email,
+        title: `Penukaran Koin: ${item.name}`,
+        category: "Penukaran Level",
+        amount: item.rewardBalance,
+        type: "IN",
+        status: "Berhasil",
+        detail: `Menukarkan ${item.points} Poin menjadi saldo utama`,
+        date: new Date().toLocaleString("id-ID")
+      });
+      saveState();
+      renderAll();
+      showToast(`Selamat! ${item.name} berhasil ditukarkan.`);
+    });
+  }
+
+  // Top Up & Withdraw Modals
+  function openTopupModal() {
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:17px;font-weight:800;">Top Up Saldo SADU</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+      <div class="item-card">
+        <div class="text-xs text-cyan" style="font-weight:700;">REKENING BANK TUJUAN:</div>
+        <div style="font-size:12.5px;margin:4px 0 8px;white-space:pre-line;">${state.config.bankInfo}</div>
+        <div class="text-xs text-emerald" style="font-weight:700;">E-WALLET TUJUAN:</div>
+        <div style="font-size:12.5px;margin-top:4px;white-space:pre-line;">${state.config.ewalletInfo}</div>
+      </div>
+      <div class="form-group">
+        <label>Nominal Top Up (Rp 10.000 = +10 Poin Level)</label>
+        <input type="number" id="topup-amt" class="squircle-input" placeholder="Minimal 10000" min="10000" step="1000" />
+      </div>
+      <div class="form-group">
+        <label>Metode / Nama Pengirim</label>
+        <input type="text" id="topup-sender" class="squircle-input" placeholder="Contoh: Transfer BCA a.n Budi" />
+      </div>
+      <div class="form-group">
+        <label>Upload Bukti Transfer (Gambar)</label>
+        <input type="file" id="topup-proof" accept="image/*" class="squircle-input" />
+      </div>
+      <button class="bubble-btn emerald full tap-target" onclick="submitTopup()">Konfirmasi Top Up</button>
+    `);
+  }
+
+  function submitTopup() {
+    const amt = Number(document.getElementById("topup-amt").value || 0);
+    const sender = document.getElementById("topup-sender").value.trim();
+    const fileInput = document.getElementById("topup-proof");
+    if (amt < 10000 || !sender) return showToast("Minimal Top Up Rp 10.000 dan isi keterangan pengirim!");
+
+    const processSave = (proofImg) => {
+      const user = getCurrentUser();
+      const earnedPts = Math.floor(amt / 10000) * 10;
+      const req = {
+        id: "TOP-" + Date.now(),
+        userEmail: user.email,
+        username: user.username,
+        amount: amt,
+        earnedPoints: earnedPts,
+        sender,
+        proof: proofImg || "",
+        status: "Menunggu Verifikasi",
+        date: new Date().toLocaleString("id-ID")
+      };
+      state.topupRequests.unshift(req);
+      state.transactions.unshift({
+        id: req.id,
+        userEmail: user.email,
+        title: "Top Up Saldo SADU",
+        category: "Top Up",
+        amount: amt,
+        type: "IN",
+        status: "Menunggu Admin",
+        detail: `Pengirim: ${sender} | Estimasi +${earnedPts} Poin`,
+        date: req.date
+      });
+      saveState();
+      closeModal();
+      showToast("Konfirmasi Top Up terkirim! Menunggu verifikasi Admin.");
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = ev => processSave(ev.target.result);
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      processSave("");
+    }
+  }
+
+  function openWithdrawModal() {
+    const cfg = state.config;
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:17px;font-weight:800;">Penarikan Dana (Withdraw)</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+      <div class="item-card text-xs">
+        <div>Min. Penarikan: <strong>${formatRp(cfg.minWithdraw)}</strong> • Maks: <strong>${formatRp(cfg.maxWithdraw)}</strong></div>
+        <div style="margin-top:3px;">Biaya Admin Penarikan: <strong class="text-gold">${formatRp(cfg.withdrawFee)}</strong></div>
+      </div>
+      <div class="form-group">
+        <label>Bank / E-Wallet Tujuan Anda</label>
+        <input type="text" id="wd-bank" class="squircle-input" placeholder="Contoh: DANA / BCA" />
+      </div>
+      <div class="form-group">
+        <label>Nomor Rekening / Nomor E-Wallet & Atas Nama</label>
+        <input type="text" id="wd-account" class="squircle-input" placeholder="0812xxxx a.n Nama Anda" />
+      </div>
+      <div class="form-group">
+        <label>Nominal Penarikan (Rp)</label>
+        <input type="number" id="wd-amt" class="squircle-input" placeholder="Masukkan nominal" />
+      </div>
+      <button class="bubble-btn full tap-target" onclick="submitWithdraw()">Ajukan Penarikan</button>
+    `);
+  }
+
+  function submitWithdraw() {
+    const bank = document.getElementById("wd-bank").value.trim();
+    const account = document.getElementById("wd-account").value.trim();
+    const amt = Number(document.getElementById("wd-amt").value || 0);
+    const cfg = state.config;
+    const user = getCurrentUser();
+
+    if (!bank || !account) return showToast("Lengkapi tujuan rekening/e-wallet!");
+    if (amt < cfg.minWithdraw || amt > cfg.maxWithdraw) {
+      return showToast(`Nominal harus antara ${formatRp(cfg.minWithdraw)} - ${formatRp(cfg.maxWithdraw)}`);
+    }
+    const totalCut = amt + Number(cfg.withdrawFee);
+    if (user.balance < totalCut) {
+      return showToast(`Saldo tidak cukup (termasuk biaya admin ${formatRp(cfg.withdrawFee)}).`);
+    }
+
+    verifyUserPin(() => {
+      user.balance -= totalCut;
+      const req = {
+        id: "WD-" + Date.now(),
+        userEmail: user.email,
+        username: user.username,
+        bank,
+        account,
+        amount: amt,
+        fee: cfg.withdrawFee,
+        status: "Diproses",
+        date: new Date().toLocaleString("id-ID")
+      };
+      state.withdrawRequests.unshift(req);
+      state.transactions.unshift({
+        id: req.id,
+        userEmail: user.email,
+        title: `Penarikan ke ${bank}`,
+        category: "Withdraw",
+        amount: totalCut,
+        type: "OUT",
+        status: "Diproses",
+        detail: `Tujuan: ${bank} (${account}) | Bersih: ${formatRp(amt)} | Admin: ${formatRp(cfg.withdrawFee)}`,
+        date: req.date
+      });
+      saveState();
+      renderAll();
+      showToast("Permintaan penarikan dana sedang diproses!");
+    });
+  }
+
+  // History Bubble Modal & Detail Bubble
+  function openHistoryModal() {
+    const user = getCurrentUser();
+    const myTrx = state.transactions.filter(t => t.userEmail === user.email);
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:17px;font-weight:800;">📜 Riwayat Transaksi</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+      ${myTrx.length === 0 ? `<p class="text-xs" style="text-align:center;padding:20px;">Belum ada riwayat transaksi.</p>` : myTrx.map(t => `
+        <div class="item-card row-between tap-target" onclick="openTransactionDetail('${t.id}')">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${t.title}</div>
+            <div class="text-xs">${t.date}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800;font-size:13px;color:${t.type === 'IN' ? 'var(--emerald)' : '#ff8fa3'};">
+              ${t.type === 'IN' ? '+' : '-'}${formatRp(t.amount)}
+            </div>
+            <span class="badge ${t.status === 'Berhasil' ? 'success' : (t.status === 'Ditolak' ? 'rejected' : 'pending')}">${t.status}</span>
+          </div>
+        </div>
+      `).join("")}
+    `);
+  }
+
+  function openTransactionDetail(trxId) {
+    const t = state.transactions.find(x => x.id === trxId);
+    if (!t) return;
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:16px;font-weight:800;">Detail Transaksi</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="openHistoryModal()">← Kembali</button>
+      </div>
+      <div class="item-card">
+        <div class="text-xs">ID Transaksi</div>
+        <div style="font-weight:800;color:var(--cyan);margin-bottom:8px;">${t.id}</div>
+        <div class="text-xs">Layanan</div>
+        <div style="font-weight:700;margin-bottom:8px;">${t.title} (${t.category})</div>
+        <div class="text-xs">Nominal</div>
+        <div style="font-size:20px;font-weight:800;color:var(--gold);margin-bottom:8px;">${formatRp(t.amount)}</div>
+        <div class="text-xs">Status</div>
+        <div style="margin:4px 0 8px;"><span class="badge success">${t.status}</span></div>
+        <div class="text-xs">Keterangan Lengkap</div>
+        <div style="font-size:12.5px;margin-top:3px;line-height:1.45;">${t.detail}</div>
+        <div class="text-xs" style="margin-top:8px;">Waktu: ${t.date}</div>
+      </div>
+    `);
+  }
+
+  // Profile Helpers
+  function handleAvatarUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const user = getCurrentUser();
+      user.avatar = ev.target.result;
+      saveState();
+      renderAll();
+      showToast("Foto profil berhasil diperbarui!");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function toggleBalanceVisibility() {
+    hideBalance = !hideBalance;
+    document.getElementById("eye-toggle-btn").textContent = hideBalance ? "👁 Tampilkan" : "👁 Sembunyikan";
+    renderAll();
+  }
+
+  function toggleAccordion(id) {
+    document.getElementById(id).classList.toggle("open");
+  }
+
+  function setLanguage(lang) {
+    document.getElementById("current-lang-label").textContent = (lang === "ID" ? "Indonesia ▾" : "English ▾");
+    showToast(`Bahasa diubah ke ${lang === "ID" ? "Bahasa Indonesia" : "English"}`);
+  }
+
+  function setTheme(theme) {
+    document.body.classList.toggle("theme-midnight", theme === "midnight");
+    showToast("Tema latar belakang diperbarui!");
+  }
+
+  function copyText(inputId) {
+    const el = document.getElementById(inputId);
+    el.select();
+    navigator.clipboard?.writeText(el.value);
+    showToast("Berhasil disalin ke papan klip!");
+  }
+
+  function openLegalModal(type) {
+    const title = type === "tos" ? "Syarat & Ketentuan SADU" : "Kebijakan Privasi SADU";
+    const body = type === "tos" ? state.config.tosText : state.config.privacyText;
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">${title}</h3>
+        <button class="bubble-btn ghost tap-target" style="padding:6px 11px;" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size:13px;line-height:1.6;color:var(--text-muted);white-space:pre-line;">${body}</p>
+    `);
+  }
+
+  function openModal(html) {
+    document.getElementById("modal-content").innerHTML = html;
+    document.getElementById("modal-backdrop").classList.add("active");
+  }
+
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.remove("active");
+  }
+
+  function closeModalOnBackdrop(e) {
+    if (e.target.id === "modal-backdrop") closeModal();
+  }
+
+  // ==================== SUPER ADMIN CONTROL PANEL ====================
+  function switchAdminTab(tab, btnEl) {
+    currentAdminTab = tab;
+    document.querySelectorAll("#admin-tabs .tab-chip").forEach(c => c.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderAdminTab(tab);
+  }
+
+  function renderAdminTab(tab) {
+    const box = document.getElementById("admin-tab-content");
+    const cfg = state.config;
+
+    if (tab === "products") {
+      box.innerHTML = `
+        <div class="item-card">
+          <div class="form-group">
+            <label>Kurs Konversi USD ke Rupiah (Rp)</label>
+            <input type="number" id="adm-usd-rate" class="squircle-input" value="${cfg.usdRate}" />
+          </div>
+          <button class="bubble-btn emerald full tap-target" onclick="admSaveUsdRate()">Simpan Kurs USD</button>
+        </div>
+
+        <h4 style="font-size:13.5px;margin:12px 0 8px;">Edit Harga & Tambah Produk Digital</h4>
+        ${Object.keys(cfg.products).map(catKey => `
+          <div class="item-card">
+            <strong class="text-cyan" style="text-transform:uppercase;font-size:12px;">Kategori: ${catKey}</strong>
+            ${cfg.products[catKey].map((item, idx) => `
+              <div class="row-gap" style="margin-top:8px;">
+                <input type="text" id="adm-pname-${catKey}-${idx}" class="squircle-input" value="${item.name}" style="flex:2;padding:8px;font-size:12px;" />
+                <input type="number" id="adm-pprice-${catKey}-${idx}" class="squircle-input" value="${item.price}" style="flex:1;padding:8px;font-size:12px;" />
+              </div>
+            `).join("")}
+            <button class="bubble-btn full tap-target" style="margin-top:8px;padding:8px;font-size:12px;" onclick="admSaveCategoryProducts('${catKey}')">Simpan ${catKey}</button>
+          </div>
+        `).join("")}
+
+        <div class="item-card">
+          <strong class="text-gold" style="font-size:12px;">+ Tambah Item Produk Baru</strong>
+          <div class="form-group" style="margin-top:6px;">
+            <select id="adm-new-cat" class="squircle-input">
+              <option value="pulsa">Isi Pulsa</option>
+              <option value="ewallet">Top Up E-Wallet</option>
+              <option value="premium">Akun Premium</option>
+              <option value="sosmed">Akun Sosmed</option>
+            </select>
+          </div>
+          <div class="form-group"><input type="text" id="adm-new-name" class="squircle-input" placeholder="Nama Produk" /></div>
+          <div class="form-group"><input type="number" id="adm-new-price" class="squircle-input" placeholder="Harga (Rp)" /></div>
+          <div class="form-group"><input type="text" id="adm-new-desc" class="squircle-input" placeholder="Deskripsi singkat" /></div>
+          <button class="bubble-btn gold full tap-target" onclick="admAddProduct()">Tambah ke Etalase</button>
+        </div>
+
+        <h4 style="font-size:13.5px;margin:12px 0 8px;">Pengajuan Konversi USD Member (${state.usdRequests.length})</h4>
+        ${state.usdRequests.map(r => `
+          <div class="item-card">
+            <div class="row-between"><strong>@${r.username} ($${r.usdAmount})</strong><span class="badge pending">${r.status}</span></div>
+            <div class="text-xs">Nilai Rupiah: ${formatRp(r.idrAmount)} | Sumber: ${r.source}</div>
+            ${r.status === "Menunggu Verifikasi" ? `
+              <div class="row-gap" style="margin-top:8px;">
+                <button class="bubble-btn emerald tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessUsd('${r.id}', true)">Setujui & Cairkan</button>
+                <button class="bubble-btn danger tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessUsd('${r.id}', false)">Tolak</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    if (tab === "spinjam") {
+      const sp = cfg.spinjam;
+      box.innerHTML = `
+        <div class="item-card">
+          <div class="form-group"><label>Limit Default Member (Rp)</label><input type="number" id="adm-sp-limit" class="squircle-input" value="${sp.defaultLimit}" /></div>
+          <div class="form-group"><label>Persentase Bunga (%)</label><input type="number" step="0.1" id="adm-sp-int" class="squircle-input" value="${sp.interestPct}" /></div>
+          <div class="form-group"><label>Biaya Admin (Rp)</label><input type="number" id="adm-sp-fee" class="squircle-input" value="${sp.adminFee}" /></div>
+          <div class="form-group"><label>Hari Penawaran / Tenor (Hari)</label><input type="number" id="adm-sp-days" class="squircle-input" value="${sp.tenorDays}" /></div>
+          <button class="bubble-btn emerald full tap-target" onclick="admSaveSPinjamCfg()">Simpan Aturan SPinjam</button>
+        </div>
+
+        <div class="item-card">
+          <strong class="text-cyan" style="font-size:12px;">Atur Limit Khusus Per Member</strong>
+          <div class="form-group" style="margin-top:6px;"><input type="email" id="adm-sp-uemail" class="squircle-input" placeholder="Email member" /></div>
+          <div class="form-group"><input type="number" id="adm-sp-ulimit" class="squircle-input" placeholder="Limit baru (Rp)" /></div>
+          <button class="bubble-btn full tap-target" style="padding:8px;font-size:12px;" onclick="admSetUserLimit()">Terapkan Limit Member</button>
+        </div>
+
+        <h4 style="font-size:13.5px;margin:12px 0 8px;">Daftar Pengajuan SPinjam & Lokasi GPS (${state.spinjamRequests.length})</h4>
+        ${state.spinjamRequests.length === 0 ? `<p class="text-xs">Belum ada pengajuan pinjaman.</p>` : state.spinjamRequests.map(req => `
+          <div class="item-card">
+            <div class="row-between">
+              <strong>${req.fullname} (@${req.username})</strong>
+              <span class="badge ${req.status === 'Disetujui' ? 'success' : (req.status === 'Ditolak' ? 'rejected' : 'pending')}">${req.status}</span>
+            </div>
+            <div class="text-xs" style="margin-top:4px;">Pinjaman: <strong class="text-gold">${formatRp(req.amount)}</strong> (Tagihan: ${formatRp(req.totalRepay)} / ${req.tenorDays} hr)</div>
+            <div class="text-xs">NIK: ${req.nik} | HP: ${req.phone}</div>
+            <div class="text-xs">Alamat: ${req.address}</div>
+            <div class="text-xs text-emerald" style="margin-top:4px;">
+              📍 GPS: ${req.gps.lat}, ${req.gps.lng}
+              <a href="https://maps.google.com/?q=${req.gps.lat},${req.gps.lng}" target="_blank" style="color:var(--cyan);margin-left:6px;text-decoration:underline;">Buka Peta</a>
+            </div>
+            ${req.status === "Menunggu Persetujuan" ? `
+              <div class="row-gap" style="margin-top:8px;">
+                <button class="bubble-btn emerald tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessSPinjam('${req.id}', true)">Setujui & Cairkan</button>
+                <button class="bubble-btn danger tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessSPinjam('${req.id}', false)">Tolak</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    if (tab === "finance") {
+      box.innerHTML = `
+        <div class="item-card">
+          <div class="form-group"><label>Nomor Rekening Bank Tujuan Top Up</label><textarea id="adm-bank-info" class="squircle-input" rows="2">${cfg.bankInfo}</textarea></div>
+          <div class="form-group"><label>Nomor E-Wallet Tujuan Top Up</label><textarea id="adm-ewallet-info" class="squircle-input" rows="2">${cfg.ewalletInfo}</textarea></div>
+          <div class="row-gap">
+            <div class="form-group" style="flex:1;"><label>Min WD</label><input type="number" id="adm-min-wd" class="squircle-input" value="${cfg.minWithdraw}" /></div>
+            <div class="form-group" style="flex:1;"><label>Maks WD</label><input type="number" id="adm-max-wd" class="squircle-input" value="${cfg.maxWithdraw}" /></div>
+            <div class="form-group" style="flex:1;"><label>Biaya WD</label><input type="number" id="adm-fee-wd" class="squircle-input" value="${cfg.withdrawFee}" /></div>
+          </div>
+          <button class="bubble-btn emerald full tap-target" onclick="admSaveFinanceCfg()">Simpan Pengaturan Deposit & WD</button>
+        </div>
+
+        <h4 style="font-size:13.5px;margin:12px 0 8px;">Verifikasi Top Up Masuk (${state.topupRequests.length})</h4>
+        ${state.topupRequests.map(t => `
+          <div class="item-card">
+            <div class="row-between"><strong>@${t.username} • ${formatRp(t.amount)}</strong><span class="badge pending">${t.status}</span></div>
+            <div class="text-xs">Pengirim: ${t.sender} (+${t.earnedPoints} Poin)</div>
+            ${t.proof ? `<img src="${t.proof}" style="width:100%;max-height:130px;object-fit:cover;border-radius:12px;margin-top:6px;" />` : ""}
+            ${t.status === "Menunggu Verifikasi" ? `
+              <div class="row-gap" style="margin-top:8px;">
+                <button class="bubble-btn emerald tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessTopup('${t.id}', true)">Terima & Tambah Saldo</button>
+                <button class="bubble-btn danger tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessTopup('${t.id}', false)">Tolak</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+
+        <h4 style="font-size:13.5px;margin:12px 0 8px;">Permintaan Withdraw Member (${state.withdrawRequests.length})</h4>
+        ${state.withdrawRequests.map(w => `
+          <div class="item-card">
+            <div class="row-between"><strong>@${w.username} • ${formatRp(w.amount)}</strong><span class="badge pending">${w.status}</span></div>
+            <div class="text-xs">Tujuan: ${w.bank} - ${w.account}</div>
+            ${w.status === "Diproses" ? `
+              <div class="row-gap" style="margin-top:8px;">
+                <button class="bubble-btn emerald tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessWithdraw('${w.id}', true)">Tandai Terkirim</button>
+                <button class="bubble-btn danger tap-target" style="flex:1;padding:7px;font-size:11px;" onclick="admProcessWithdraw('${w.id}', false)">Tolak & Refund</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    if (tab === "levelref") {
+      box.innerHTML = `
+        <div class="item-card">
+          <div class="form-group"><label>Nominal Bonus Per Undangan Referral (Rp)</label><input type="number" id="adm-ref-bonus" class="squircle-input" value="${cfg.referralBonus}" /></div>
+          <div class="form-group"><label>Aturan Program Referral</label><textarea id="adm-ref-rules" class="squircle-input" rows="2">${cfg.referralRules}</textarea></div>
+          <div class="form-group"><label>Syarat Poin Level 1 - 9 (Pisahkan dengan koma)</label><input type="text" id="adm-lvl-req" class="squircle-input" value="${cfg.levelThresholds.join(',')}" /></div>
+          <button class="bubble-btn emerald full tap-target" onclick="admSaveLevelRef()">Simpan Level & Referral</button>
+        </div>
+
+        <div class="item-card">
+          <strong class="text-gold" style="font-size:12px;">Kelola Hadiah Penukaran Koin</strong>
+          ${cfg.redeemItems.map((r, i) => `
+            <div class="row-gap" style="margin-top:6px;">
+              <input type="text" id="adm-rname-${i}" class="squircle-input" value="${r.name}" style="flex:2;padding:7px;font-size:11px;" />
+              <input type="number" id="adm-rpts-${i}" class="squircle-input" value="${r.points}" style="flex:1;padding:7px;font-size:11px;" placeholder="Poin" />
+              <input type="number" id="adm-rbal-${i}" class="squircle-input" value="${r.rewardBalance}" style="flex:1;padding:7px;font-size:11px;" placeholder="Rp" />
+            </div>
+          `).join("")}
+          <button class="bubble-btn full tap-target" style="margin-top:8px;padding:8px;font-size:12px;" onclick="admSaveRedeemItems()">Simpan Etalase Koin</button>
+        </div>
+      `;
+    }
+
+    if (tab === "settings") {
+      box.innerHTML = `
+        <div class="item-card">
+          <div class="form-group"><label>Kontak Hubungi Kami</label><textarea id="adm-contact" class="squircle-input" rows="3">${cfg.contactInfo}</textarea></div>
+          <div class="form-group"><label>Teks Syarat & Ketentuan</label><textarea id="adm-tos" class="squircle-input" rows="3">${cfg.tosText}</textarea></div>
+          <div class="form-group"><label>Teks Kebijakan Privasi</label><textarea id="adm-privacy" class="squircle-input" rows="3">${cfg.privacyText}</textarea></div>
+          <button class="bubble-btn emerald full tap-target" onclick="admSaveLegalContact()">Simpan Informasi & Legal</button>
+        </div>
+      `;
+    }
+  }
+
+  // Admin Action Handlers
+  function admSaveUsdRate() {
+    state.config.usdRate = Number(document.getElementById("adm-usd-rate").value || 15850);
+    saveState(); renderAll(); showToast("Kurs USD berhasil diperbarui!");
+  }
+
+  function admSaveCategoryProducts(catKey) {
+    state.config.products[catKey].forEach((item, idx) => {
+      item.name = document.getElementById(`adm-pname-${catKey}-${idx}`).value;
+      item.price = Number(document.getElementById(`adm-pprice-${catKey}-${idx}`).value);
+    });
+    saveState(); renderAll(); showToast(`Harga kategori ${catKey} disimpan!`);
+  }
+
+  function admAddProduct() {
+    const cat = document.getElementById("adm-new-cat").value;
+    const name = document.getElementById("adm-new-name").value.trim();
+    const price = Number(document.getElementById("adm-new-price").value || 0);
+    const desc = document.getElementById("adm-new-desc").value.trim() || "Layanan Digital Instan";
+    if (!name || price <= 0) return showToast("Isi nama dan harga produk!");
+    state.config.products[cat].push({ id: "P-" + Date.now(), name, price, desc });
+    saveState(); renderAdminTab("products"); showToast("Produk baru ditambahkan!");
+  }
+
+  function admProcessUsd(id, approve) {
+    const req = state.usdRequests.find(r => r.id === id);
+    if (!req) return;
+    req.status = approve ? "Disetujui" : "Ditolak";
+    const user = state.users.find(u => u.email === req.userEmail);
+    if (approve && user) user.balance += req.idrAmount;
+    const trx = state.transactions.find(t => t.id === id);
+    if (trx) trx.status = approve ? "Berhasil" : "Ditolak";
+    saveState(); renderAll(); renderAdminTab("products");
+    showToast(approve ? "Konversi USD disetujui & saldo ditambahkan!" : "Pengajuan USD ditolak.");
+  }
+
+  function admSaveSPinjamCfg() {
+    const sp = state.config.spinjam;
+    sp.defaultLimit = Number(document.getElementById("adm-sp-limit").value);
+    sp.interestPct = Number(document.getElementById("adm-sp-int").value);
+    sp.adminFee = Number(document.getElementById("adm-sp-fee").value);
+    sp.tenorDays = Number(document.getElementById("adm-sp-days").value);
+    saveState(); showToast("Pengaturan SPinjam disimpan!");
+  }
+
+  function admSetUserLimit() {
+    const email = document.getElementById("adm-sp-uemail").value.trim().toLowerCase();
+    const lim = Number(document.getElementById("adm-sp-ulimit").value || 0);
+    if (!email) return showToast("Masukkan email member!");
+    state.config.spinjam.userLimits[email] = lim;
+    saveState(); showToast(`Limit SPinjam untuk ${email} diatur ke ${formatRp(lim)}`);
+  }
+
+  function admProcessSPinjam(id, approve) {
+    const req = state.spinjamRequests.find(r => r.id === id);
+    if (!req) return;
+    req.status = approve ? "Disetujui" : "Ditolak";
+    const user = state.users.find(u => u.email === req.userEmail);
+    if (approve && user) user.balance += req.amount;
+    const trx = state.transactions.find(t => t.id === id);
+    if (trx) trx.status = approve ? "Berhasil" : "Ditolak";
+    saveState(); renderAll(); renderAdminTab("spinjam");
+    showToast(approve ? "SPinjam disetujui & dana dicairkan ke saldo member!" : "Pengajuan SPinjam ditolak.");
+  }
+
+  function admSaveFinanceCfg() {
+    state.config.bankInfo = document.getElementById("adm-bank-info").value;
+    state.config.ewalletInfo = document.getElementById("adm-ewallet-info").value;
+    state.config.minWithdraw = Number(document.getElementById("adm-min-wd").value);
+    state.config.maxWithdraw = Number(document.getElementById("adm-max-wd").value);
+    state.config.withdrawFee = Number(document.getElementById("adm-fee-wd").value);
+    saveState(); showToast("Pengaturan Rekening & Withdraw disimpan!");
+  }
+
+  function admProcessTopup(id, approve) {
+    const req = state.topupRequests.find(r => r.id === id);
+    if (!req) return;
+    req.status = approve ? "Berhasil" : "Ditolak";
+    const user = state.users.find(u => u.email === req.userEmail);
+    if (approve && user) {
+      user.balance += req.amount;
+      user.points += req.earnedPoints;
+    }
+    const trx = state.transactions.find(t => t.id === id);
+    if (trx) trx.status = approve ? "Berhasil" : "Ditolak";
+    saveState(); renderAll(); renderAdminTab("finance");
+    showToast(approve ? `Top Up diverifikasi (+${formatRp(req.amount)} & +${req.earnedPoints} Poin)!` : "Top Up ditolak.");
+  }
+
+  function admProcessWithdraw(id, approve) {
+    const req = state.withdrawRequests.find(r => r.id === id);
+    if (!req) return;
+    req.status = approve ? "Berhasil" : "Ditolak";
+    const user = state.users.find(u => u.email === req.userEmail);
+    if (!approve && user) {
+      user.balance += (req.amount + req.fee); // Refund if rejected
+    }
+    const trx = state.transactions.find(t => t.id === id);
+    if (trx) trx.status = approve ? "Berhasil" : "Ditolak";
+    saveState(); renderAll(); renderAdminTab("finance");
+    showToast(approve ? "Withdraw ditandai terkirim!" : "Withdraw ditolak & dana dikembalikan.");
+  }
+
+  function admSaveLevelRef() {
+    state.config.referralBonus = Number(document.getElementById("adm-ref-bonus").value);
+    state.config.referralRules = document.getElementById("adm-ref-rules").value;
+    const arr = document.getElementById("adm-lvl-req").value.split(",").map(n => Number(n.trim()) || 0);
+    if (arr.length === 9) state.config.levelThresholds = arr;
+    saveState(); renderAll(); showToast("Aturan Level & Referral disimpan!");
+  }
+
+  function admSaveRedeemItems() {
+    state.config.redeemItems.forEach((item, i) => {
+      item.name = document.getElementById(`adm-rname-${i}`).value;
+      item.points = Number(document.getElementById(`adm-rpts-${i}`).value);
+      item.rewardBalance = Number(document.getElementById(`adm-rbal-${i}`).value);
+    });
+    saveState(); renderAll(); showToast("Etalase penukaran koin diperbarui!");
+  }
+
+  function admSaveLegalContact() {
+    state.config.contactInfo = document.getElementById("adm-contact").value;
+    state.config.tosText = document.getElementById("adm-tos").value;
+    state.config.privacyText = document.getElementById("adm-privacy").value;
+    saveState(); renderAll(); showToast("Kontak & Dokumen Legal disimpan!");
+  }
+
+  // Auto-fill referral from URL query if present
+  const urlRef = new URLSearchParams(location.search).get("ref");
+  if (urlRef) {
+    switchAuthTab("register");
+    document.getElementById("reg-ref").value = urlRef;
+  }
+
+  // Boot session if already logged in
+  if (state.currentUserEmail && getCurrentUser()) {
+    bootApp();
+  }
+</script>
+</body>
+</html>
